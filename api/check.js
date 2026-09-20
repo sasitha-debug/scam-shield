@@ -10,8 +10,9 @@
 // we automatically try the next one. You can also set GEMINI_MODEL in Vercel.
 const MODELS = [
   process.env.GEMINI_MODEL,
+  "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
   "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
 ].filter(Boolean);
 
 const MAX_LENGTH = 2000;
