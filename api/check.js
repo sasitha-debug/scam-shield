@@ -173,10 +173,10 @@ module.exports = async function handler(req, res) {
       .status(429)
       .json({ error: "Too many requests right now. Please wait a minute and try again." });
   }
-  // DEBUG: the "Details" part helps find the problem. Remove it before final submission.
-  return res.status(502).json({
-    error: "Could not analyze the message. Please try again. Details: " + lastDetail,
-  });
+  // Details stay in Vercel Logs (console.error above), not shown to users.
+  return res
+    .status(502)
+    .json({ error: "Could not analyze the message. Please try again." });
 };
 
 function safeJson(str) {
