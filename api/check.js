@@ -74,8 +74,10 @@ async function callGemini(model, prompt, apiKey) {
   });
 
   if (!response.ok) {
+    const body = await response.text().catch(() => "");
     const err = new Error(`Gemini error ${response.status}`);
     err.status = response.status;
+    err.detail = body.slice(0, 300);
     throw err;
   }
 
@@ -149,6 +151,7 @@ module.exports = async function handler(req, res) {
 
   // Try each model until one works
   let lastStatus = 0;
+  let lastDetail = "";
   for (const model of MODELS) {
     try {
       const text = await callGemini(model, prompt, apiKey);
@@ -156,7 +159,8 @@ module.exports = async function handler(req, res) {
       return res.status(200).json(result);
     } catch (err) {
       lastStatus = err.status || 0;
-      console.error(`Model ${model} failed:`, err.message);
+      lastDetail = `${model}: ${err.message} ${err.detail || ""}`;
+      console.error(`Model ${model} failed:`, err.message, err.detail || "");
       // Bad key: no point trying other models
       if (lastStatus === 400 || lastStatus === 401 || lastStatus === 403) break;
     }
@@ -168,9 +172,10 @@ module.exports = async function handler(req, res) {
       .status(429)
       .json({ error: "Too many requests right now. Please wait a minute and try again." });
   }
-  return res
-    .status(502)
-    .json({ error: "Could not analyze the message. Please try again." });
+  // DEBUG: the "Details" part helps find the problem. Remove it before final submission.
+  return res.status(502).json({
+    error: "Could not analyze the message. Please try again. Details: " + lastDetail,
+  });
 };
 
 function safeJson(str) {
