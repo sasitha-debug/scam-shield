@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scam Shield | Check if a message is a scam</title>
+  <meta name="description" content="Paste any SMS or WhatsApp message and find out if it is a scam, in Tamil or English." />
+
+  <!-- Fonts: Tamil support is important, so we load Noto Sans Tamil along with Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Step 4 will fill this file -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🛡️</span>
+        <span class="brand-name">Scam Shield</span>
+      </div>
+
+      <!-- Language toggle: script.js will switch text using data-i18n -->
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="lang-en" class="lang-btn active">English</button>
+        <button type="button" id="lang-ta" class="lang-btn">தமிழ்</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <h1 data-i18n="heroTitle">Got a suspicious message? Check it before you click.</h1>
+      <p class="hero-sub" data-i18n="heroSub">
+        Paste any SMS, WhatsApp or email text. We tell you if it looks like a scam, and what to do next.
+      </p>
+    </section>
+
+    <!-- ============ CHECKER (main feature) ============ -->
+    <section class="checker card" aria-labelledby="checker-title">
+      <label for="message-input" id="checker-title" class="field-label" data-i18n="inputLabel">
+        Paste the message here
+      </label>
+
+      <textarea
+        id="message-input"
+        rows="7"
+        maxlength="2000"
+        placeholder="Example: Your SBI account will be blocked today. Update KYC now: http://sbi-kyc-update.xyz"
+        data-i18n-placeholder="inputPlaceholder"
+      ></textarea>
+
+      <div class="input-footer">
+        <span id="char-count" class="char-count">0 / 2000</span>
+        <div class="actions">
+          <button type="button" id="clear-btn" class="btn btn-ghost" data-i18n="clearBtn">Clear</button>
+          <button type="button" id="check-btn" class="btn btn-primary" data-i18n="checkBtn">Check message</button>
+        </div>
+      </div>
+
+      <!-- Sample messages: quick demo for judges -->
+      <div class="samples">
+        <p class="samples-title" data-i18n="samplesTitle">No message handy? Try an example:</p>
+        <div class="samples-list">
+          <button type="button" class="chip" data-sample="kyc" data-i18n="sampleKyc">Bank KYC</button>
+          <button type="button" class="chip" data-sample="lottery" data-i18n="sampleLottery">Lottery prize</button>
+          <button type="button" class="chip" data-sample="job" data-i18n="sampleJob">Fake job offer</button>
+          <button type="button" class="chip" data-sample="safe" data-i18n="sampleSafe">Normal message</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LOADING (hidden until Check is clicked) ============ -->
+    <section id="loading" class="loading card" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p data-i18n="loadingText">Checking the message...</p>
+    </section>
+
+    <!-- ============ ERROR (hidden until something fails) ============ -->
+    <section id="error-box" class="error-box" hidden role="alert">
+      <p id="error-text"></p>
+    </section>
+
+    <!-- ============ RESULT (hidden until AI replies) ============ -->
+    <section id="result" class="result card" hidden aria-live="polite">
+
+      <!-- Verdict: Safe / Suspicious / Scam + risk score -->
+      <div class="verdict" id="verdict">
+        <div class="verdict-text">
+          <p class="verdict-label" data-i18n="resultLabel">Result</p>
+          <h2 id="verdict-title">--</h2>
+        </div>
+        <div class="score">
+          <span id="score-value">0</span><span class="score-unit">%</span>
+          <span class="score-caption" data-i18n="riskCaption">risk</span>
+        </div>
+      </div>
+
+      <!-- Risk bar -->
+      <div class="meter" aria-hidden="true">
+        <div id="meter-fill" class="meter-fill"></div>
+      </div>
+
+      <!-- Short summary from AI -->
+      <p id="summary" class="summary"></p>
+
+      <!-- Why it looks like a scam -->
+      <div class="block">
+        <h3 data-i18n="reasonsTitle">Why we think so</h3>
+        <ul id="reasons-list" class="list"></ul>
+      </div>
+
+      <!-- What to do next -->
+      <div class="block">
+        <h3 data-i18n="nextTitle">What you should do</h3>
+        <ul id="steps-list" class="list"></ul>
+      </div>
+
+      <!-- Cyber crime helpline info (static, always shown) -->
+      <div class="helpline">
+        <p data-i18n="helplineText">
+          Already lost money? Call the cyber crime helpline 1930 right away, or report at cybercrime.gov.in.
+        </p>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" id="copy-btn" class="btn btn-ghost" data-i18n="copyBtn">Copy result</button>
+        <button type="button" id="again-btn" class="btn btn-primary" data-i18n="againBtn">Check another message</button>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="how">
+      <h2 data-i18n="howTitle">How it works</h2>
+      <ol class="how-list">
+        <li data-i18n="how1">Paste the message you received.</li>
+        <li data-i18n="how2">AI looks for scam patterns like fake urgency, suspicious links and requests for money or OTP.</li>
+        <li data-i18n="how3">You get a risk score, the reasons, and clear next steps.</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <p data-i18n="disclaimer">
+        Scam Shield gives an AI-based estimate, not a guarantee. Never share OTP, PIN or passwords with anyone.
+      </p>
+      <p class="footer-small">Built for HACKDAY 1.0 · Tech for a Better Tomorrow</p>
+    </div>
+  </footer>
+
+  <!-- Step 6 will fill this file -->
+  <script src="script.js"></script>
+</body>
+</html>
